@@ -77,3 +77,11 @@ Los pedidos llegan en español; en el código se usa el nombre en inglés.
 
 - **Antes de decidir cualquier cosa que cambie lo que ve la dueña** (pantallas, textos, flujos, colores, qué campos se piden), preguntar al usuario con **AskUserQuestion**.
 - **No agregar a Claude como coautor en los commits** (sin `Co-Authored-By` ni menciones a Claude en el mensaje).
+
+## Git workflow
+
+- Al terminar cada tarea que cambie archivos (un prompt de la guía o cualquier cambio pedido), hacer commit y push a `origin main`.
+- Antes del commit: correr `npm run build` y `npm run lint`; si fallan, arreglar primero. Correr `git status` y confirmar que `.env.local`, `.playwright-mcp/` y `.claude/skills/` no se suben.
+- Mensajes en inglés con Conventional Commits (`feat:`, `fix:`, `refactor:`, `style:`, `docs:`, `chore:`); un commit por tarea terminada, no por cada archivo.
+- Nunca `git push --force` ni reescribir el historial.
+- Nunca agregar a Claude como coautor: sin `Co-Authored-By` ni "Generated with Claude Code" en commits ni PRs. `.claude/settings.json` desactiva esa atribución automática.
