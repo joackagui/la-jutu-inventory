@@ -1,11 +1,30 @@
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
+import { AuthProvider, useSession } from './lib/auth'
+import Home from './pages/Home'
+import Login from './pages/Login'
 import StyleGuide from './pages/StyleGuide'
 
-// shortcut: no router until there is more than one screen; add react-router then.
+function RequireSession() {
+  const session = useSession()
+  const location = useLocation()
+  if (session === undefined) return null // reading the saved session: avoids a flash of /login
+  if (!session) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  return <Outlet />
+}
+
 export default function App() {
-  if (location.pathname === '/style') return <StyleGuide />
   return (
-    <main className="grid min-h-svh place-items-center p-4">
-      <a className="btn btn-primary" href="/style">Ver la guía de estilo</a>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/style" element={<StyleGuide />} />
+          <Route element={<RequireSession />}>
+            <Route path="/" element={<Home />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }

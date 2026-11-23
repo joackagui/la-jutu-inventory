@@ -64,6 +64,12 @@
   --shadow-paper: 3px 3px 0 var(--color-shadow);
   --shadow-button: 0 4px 0 var(--color-navy);
   --shadow-raised: 5px 6px 0 var(--color-shadow);
+
+  /* One-time entrance on the login screen: a label being stuck on, a jar set down */
+  --animate-stick: stick .5s cubic-bezier(.2,.9,.3,1.2) both;
+  --animate-drop: drop .6s cubic-bezier(.2,.9,.3,1.25) .15s both;
+  @keyframes stick { from { opacity: 0; transform: translateY(16px) rotate(-2deg) scale(.97); } }
+  @keyframes drop { from { opacity: 0; transform: translateY(-24px) scale(.9); } }
 }
 
 @layer base {
