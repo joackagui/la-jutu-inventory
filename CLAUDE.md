@@ -1,0 +1,79 @@
+# La Jut'u — app de inventario
+
+Web app **interna** de inventario para La Jut'u, emprendimiento de alimentos naturales de la dueña (La Paz, Bolivia). Lema: "Alimentos Naturales". Fruta nacional (sin importados ni pesticidas), pelada a mano; la mermelada se hierve con azúcar morena y se envasa en frascos esterilizados.
+
+Usuaria principal: la dueña, que sabe poco de tecnología. Todo en **español de Bolivia**, botones grandes, cero jerga.
+
+## Categorías (5)
+
+1. Mermeladas
+2. Fruta deshidratada
+3. Cueros de fruta
+4. Pulpa de fruta
+5. Miel (especial)
+
+Cada producto tiene una o varias **presentaciones**: cantidad + unidad (`g`, `ml` o `unidades`) + precio en Bs + stock. Mermelada normal: 400 g.
+
+Datos de contacto: WhatsApp +591 **70000000** (no 70000001, que aparece por error en una etiqueta), Facebook "La Jut'u". Entregas: Punto de entrega 1, Punto de entrega 2, Punto de entrega 3 y Punto de entrega 4.
+
+## Stack
+
+- React + Vite + TypeScript
+- Tailwind CSS v4, con los tokens de [design/DESIGN.md](design/DESIGN.md) declarados en `@theme`
+- Supabase (base de datos y login)
+- @react-pdf/renderer (lista de precios / inventario en PDF)
+- vite-plugin-pwa (instalable en el celular)
+- Deploy en Vercel
+
+## Diseño
+
+- Seguir **siempre** [design/DESIGN.md](design/DESIGN.md): colores, fuentes, tamaños, estados y reglas de accesibilidad. No inventar colores ni tamaños fuera de esos tokens.
+- Para construir UI usar el skill **frontend-design**.
+- Para el PDF y la pantalla de login usar el skill **design-taste-frontend**.
+- Los artes originales están en `design/artwork/` (el logo con la mascota es `logo-mascot-round.jpeg`; `npm run mascot` genera `public/brand/mascot*.png`).
+
+## Reglas de código
+
+- **Código, comentarios, nombres de archivos, commits y base de datos en inglés; la interfaz para el usuario en español de Bolivia** (textos, botones, errores, nombres de categorías y frutas que se muestran, PDF).
+- TypeScript estricto; nada de `any`.
+- Componentes chicos y funcionales; una pantalla = un archivo en `src/pages/`.
+- Estilos solo con clases de Tailwind basadas en los tokens; sin CSS suelto salvo la textura kraft y los detalles de DESIGN.md.
+- Todo texto visible en español de Bolivia y sin jerga técnica; los mensajes de error explican qué hacer.
+- Precios en Bs; guardarlos como número (centavos enteros o `numeric` en Supabase), nunca como texto.
+- Nunca guardar claves en el código: usar variables de entorno (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) y activar RLS en todas las tablas.
+- Validar los datos antes de guardar (precio y stock ≥ 0, cantidad > 0).
+- Confirmar antes de borrar.
+
+## Equivalencias español → inglés
+
+Los pedidos llegan en español; en el código se usa el nombre en inglés.
+
+| Español | Inglés (código / base de datos) |
+| --- | --- |
+| envase | `Package` (componente) |
+| frasco / frasco de miel / bolsita / rollitos / vasito | `Jar` / `HoneyJar` / `Pouch` / `Rolls` / `Cup` |
+| etiqueta | `Label` |
+| repisa / despensa | `Shelf` / pantry |
+| guía de estilo (`/style`) | `StyleGuide` |
+| categoría | `category` / tabla `categories` |
+| producto | `product` / tabla `products` |
+| presentación | `variant` / tabla `variants` |
+| cantidad / unidad / precio | `quantity` / `unit` / `price_bs` |
+| movimiento de stock | `stock_movements` |
+| ajustes | `settings` |
+| cambiar stock | `change_stock()` (RPC) |
+| orden | `sort_order` |
+| foto / nota / activo | `photo_path` / `note` / `active` |
+| tamaños rápidos | `quick_sizes` |
+| puntos de entrega | `delivery_points` |
+| mermelada / fruta deshidratada / cuero de fruta / pulpa de fruta / miel | `jam` / `dried_fruit` / `fruit_leather` / `fruit_pulp` / `honey` |
+| marca / mascota | `brand` / `mascot` |
+| color tinta / pastel | `-ink` / `-pastel` (tokens `--color-cat-<cat>-ink`) |
+| turquesa / marino / rosa / crema / ocre / verde hoja | `teal` / `navy` / `pink` / `cream` / `ochre` / `leaf` |
+| costura / vichy / festón / grito | `.stitch` / `.gingham` / `.scallop` / `.shout` |
+| botón principal / acento / secundario | `btn-primary` / `btn-accent` / `btn-secondary` |
+
+## Cómo trabajar
+
+- **Antes de decidir cualquier cosa que cambie lo que ve la dueña** (pantallas, textos, flujos, colores, qué campos se piden), preguntar al usuario con **AskUserQuestion**.
+- **No agregar a Claude como coautor en los commits** (sin `Co-Authored-By` ni menciones a Claude en el mensaje).

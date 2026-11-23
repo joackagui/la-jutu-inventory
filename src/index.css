@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/* Tokens from design/DESIGN.md */
+/* static: emits every token even if it is only used through a var() built in code */
+@theme static {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-teal: #0E6F7A;
+  --color-navy: #23305E;
+  --color-pink: #E8457E;
+  --color-pink-pastel: #F7B8CF;
+  --color-kraft: #EBDCC3;
+  --color-cream: #FBF6EC;
+  --color-ochre: #C9A15A;
+  --color-violet: #7457D8;
+  --color-leaf: #4E9A2E;
+  --color-shadow: rgb(35 48 94 / 0.18);
+  --color-error: #B3261E;
+  --color-disabled: #D9CDB6;
+  --color-disabled-text: #6B6252;
+
+  --color-cat-jam: #E8457E;
+  --color-cat-jam-ink: #B8235A;
+  --color-cat-jam-pastel: #F7B8CF;
+  --color-cat-dried-fruit: #7457D8;
+  --color-cat-dried-fruit-ink: #5B3FC0;
+  --color-cat-dried-fruit-pastel: #DCD3F7;
+  --color-cat-fruit-leather: #4E9A2E;
+  --color-cat-fruit-leather-ink: #2F6B1A;
+  --color-cat-fruit-leather-pastel: #D3E8C6;
+  --color-cat-fruit-pulp: #E07B39;
+  --color-cat-fruit-pulp-ink: #9A4A12;
+  --color-cat-fruit-pulp-pastel: #F8D5BC;
+  --color-cat-honey: #C9A15A;
+  --color-cat-honey-ink: #7A5A1E;
+  --color-cat-honey-pastel: #F1E2C2;
+
+  --font-title: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+  --font-shout: "Montserrat", system-ui, sans-serif;
+
+  --text-sm: 16px;
+  --text-sm--line-height: 1.4;
+  --text-base: 18px;
+  --text-base--line-height: 1.5;
+  --text-lg: 20px;
+  --text-lg--line-height: 1.5;
+  --text-xl: 24px;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 30px;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 38px;
+  --text-3xl--line-height: 1.1;
+  --text-price: 32px;
+  --text-price--line-height: 1;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-oval: 50%;
+  --radius-pill: 999px;
+
+  --shadow-paper: 3px 3px 0 var(--color-shadow);
+  --shadow-button: 0 4px 0 var(--color-navy);
+  --shadow-raised: 5px 6px 0 var(--color-shadow);
+}
+
+@layer base {
+  html { font-size: 18px; }
+  body {
+    @apply font-sans text-base text-navy;
+    background-color: var(--color-kraft);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .15 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  :focus-visible { outline: 3px solid var(--color-teal); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; rotate: none !important; }
+  }
+}
+
+@layer components {
+  /* White logotype with navy outline */
+  .logo {
+    font-family: var(--font-title);
+    font-weight: 700;
+    color: white;
+    -webkit-text-stroke: 0.22em var(--color-navy);
+    paint-order: stroke fill;
+    letter-spacing: 0.01em;
+  }
+  /* Inner dashed stitching */
+  .stitch { outline: 2px dashed var(--stitch, var(--color-ochre)); outline-offset: -8px; }
+  /* Gingham cloth in the fruit color */
+  .gingham {
+    background:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / .35) 0 6px, transparent 6px 12px),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / .35) 0 6px, transparent 6px 12px),
+      var(--fruit);
+  }
+  /* Scalloped bottom edge, like cloth cut with pinking shears */
+  .scallop {
+    mask: radial-gradient(9px at 50% 100%, transparent 98%, #000) 50% / 18px 100%;
+  }
+  .shout { font-family: var(--font-shout); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; }
+
+  .btn {
+    @apply inline-flex min-h-14 items-center justify-center gap-2 rounded-md px-6 text-lg font-bold;
+    transition: transform .08s, box-shadow .08s, filter .15s;
+    box-shadow: var(--shadow-button);
+  }
+  .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--color-navy); }
+  @media (hover: hover) { .btn:hover:not(:disabled) { filter: brightness(1.06); } }
+  .btn:disabled { @apply bg-disabled text-disabled-text; box-shadow: none; cursor: not-allowed; border-color: transparent; }
+  .btn-primary { @apply bg-teal text-white; }
+  .btn-accent { @apply bg-pink text-white; }
+  .btn-secondary { @apply border-[3px] border-dashed border-navy bg-cream text-navy; }
+}
