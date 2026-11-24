@@ -94,7 +94,7 @@ function Editor({ product }: { product?: Product }) {
     control,
     setError,
     getValues,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<FormIn, unknown, FormOut>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -400,8 +400,8 @@ function Editor({ product }: { product?: Product }) {
         )}
         {saveError && <FieldError>{saveError}</FieldError>}
         {Object.keys(errors).length > 0 && <FieldError>Falta algo: revisa los mensajes en rojo.</FieldError>}
-        <button type="submit" disabled={save.isPending || photoBusy} className="btn btn-primary min-h-16 w-full text-xl">
-          {save.isPending ? 'Guardando…' : 'Guardar'}
+        <button type="submit" disabled={isSubmitting || photoBusy} className="btn btn-primary min-h-16 w-full text-xl">
+          {isSubmitting ? 'Guardando…' : 'Guardar'}
         </button>
 
         {product && (
