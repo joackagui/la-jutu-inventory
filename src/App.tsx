@@ -8,6 +8,7 @@ import StyleGuide from './pages/StyleGuide'
 
 // The form is only needed when adding/editing, so it loads apart from the inventory.
 const ProductForm = lazy(() => import('./pages/ProductForm'))
+const Catalog = lazy(() => import('./pages/Catalog'))
 
 function Loading() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
             <Route path="/" element={<Inventory />} />
             <Route path="/products/new" element={<Suspense fallback={<Loading />}><ProductForm /></Suspense>} />
             <Route path="/products/:id/edit" element={<Suspense fallback={<Loading />}><ProductForm /></Suspense>} />
+            <Route path="/catalog" element={<Suspense fallback={<Loading />}><Catalog /></Suspense>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
