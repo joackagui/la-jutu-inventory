@@ -20,7 +20,7 @@ export const FRUITS: { name: string; hex: string; light: boolean }[] = [
   { name: 'Ciruela', hex: '#5A2340', light: false },
   { name: 'Piña', hex: '#F4D03F', light: true },
   { name: 'Papaya', hex: '#E9A72C', light: true },
-  { name: 'Locoto', hex: '#4E8F2A', light: false },
+  { name: 'Locoto', hex: '#7A1F1A', light: false },
   { name: 'Mora', hex: '#3B1F4A', light: false },
   { name: 'Higo', hex: '#3A1420', light: false },
   { name: 'Tuna', hex: '#E86A2C', light: true },
@@ -34,3 +34,13 @@ export const FRUITS: { name: string; hex: string; light: boolean }[] = [
 ]
 
 export const colorOf = (name: string) => FRUITS.find((f) => f.name === name)!.hex
+
+export type Sweetener = 'brown_sugar' | 'white_sugar' | 'stevia' | 'none'
+/** `label` is the button text; `phrase` goes inside sentences ("Frutilla con estevia"). */
+export const SWEETENERS: { id: Sweetener; label: string; phrase: string }[] = [
+  { id: 'brown_sugar', label: 'Azúcar morena', phrase: 'con azúcar morena' },
+  { id: 'white_sugar', label: 'Azúcar blanca', phrase: 'con azúcar blanca' },
+  { id: 'stevia', label: 'Con estevia', phrase: 'con estevia' },
+  { id: 'none', label: 'Sin endulzante', phrase: 'sin endulzante' },
+]
+export const defaultSweetener = (c: Category): Sweetener => (c === 'jam' ? 'brown_sugar' : 'none')

@@ -200,6 +200,17 @@ export default function StyleGuide() {
         </div>
       </Section>
 
+      <Section title="Rojos parecidos" note="en envases chicos">
+        <div className="flex flex-wrap gap-6">
+          {['Frutilla', 'Locoto', 'Ciruela'].map((f) => (
+            <div key={f} className="flex flex-col items-center gap-2">
+              <Package category="jam" color={colorOf(f)} size="sm" />
+              <span className="text-lg font-semibold">{f}</span>
+            </div>
+          ))}
+        </div>
+      </Section>
+
       <Section title="La despensa" note="5 envases, 3 colores">
         <div className="space-y-10">
           {CATEGORIES.map((c) => (

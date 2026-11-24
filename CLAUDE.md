@@ -34,6 +34,8 @@ Datos de contacto: WhatsApp +591 **70000000** (no 70000001, que aparece por erro
 
 ## Reglas de código
 
+- Responder al usuario en español; código, comentarios, archivos, commits y base de datos en inglés; interfaz en español.
+
 - **Código, comentarios, nombres de archivos, commits y base de datos en inglés; la interfaz para el usuario en español de Bolivia** (textos, botones, errores, nombres de categorías y frutas que se muestran, PDF).
 - TypeScript estricto; nada de `any`.
 - Componentes chicos y funcionales; una pantalla = un archivo en `src/pages/`.
@@ -77,6 +79,11 @@ Los pedidos llegan en español; en el código se usa el nombre en inglés.
 
 - **Antes de decidir cualquier cosa que cambie lo que ve la dueña** (pantallas, textos, flujos, colores, qué campos se piden), preguntar al usuario con **AskUserQuestion**.
 - **No agregar a Claude como coautor en los commits** (sin `Co-Authored-By` ni menciones a Claude en el mensaje).
+
+## Pruebas
+
+- Usuario de prueba permanente en Supabase Auth (display_name "Prueba"); sus credenciales están en `.env.local` como `TEST_USER_EMAIL` y `TEST_USER_PASSWORD` (sin prefijo `VITE_`). Usarlo para entrar en las pruebas con Playwright; no borrarlo, nunca mostrar la contraseña ni escribirla en archivos que se suben a git.
+- Los productos creados para probar en la base real se borran por completo al terminar.
 
 ## Git workflow
 

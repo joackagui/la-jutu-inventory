@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { catToken } from '../lib/brand'
+import { catToken, defaultSweetener, SWEETENERS } from '../lib/brand'
 import { formatPrice, formatQuantity, isSoldOut, useChangeStock, type Product } from '../lib/inventory'
 import { Package } from './Package'
 
@@ -28,6 +28,11 @@ export function ProductCard({ product }: { product: Product }) {
         )}
         <div className={`min-w-0 flex-1 pt-1 ${soldOut ? 'pr-24' : ''}`}>
           <h3 className="font-title text-xl font-bold leading-tight">{product.name}</h3>
+          {product.sweetener !== defaultSweetener(product.category_id) && (
+            <span className="mt-1 inline-block rounded-pill border-2 border-navy bg-white px-2 text-sm font-bold">
+              {SWEETENERS.find((s) => s.id === product.sweetener)?.label}
+            </span>
+          )}
           {product.note && <p className="mt-1 text-base">{product.note}</p>}
         </div>
       </div>

@@ -6,7 +6,7 @@ Usuaria principal: la dueña, que sabe poco de tecnología. Todo en español de 
 
 ## 1. Origen (design/artwork/)
 
-**Familia Mermeladas (16 nov):** logotipo "La Jut'u" blanco y redondeado con contorno azul marino; mascota (niña de pelo rizado) entre flores rosadas y hojas turquesa; etiquetas ovaladas con color por fruta (Locoto verde, Durazno durazno, Frutilla frambuesa, Ciruela vino, Papaya mostaza, Piña verde claro, Higo violeta, Tuna naranja), franja rosada inferior con "Producto 100% natural y sin conservantes · Pedidos: 70000000", y titular turquesa en mayúsculas gruesas ("DELICIOSAS MERMELADAS DE FRUTA NATURAL").
+**Familia Mermeladas (16 nov):** logotipo "La Jut'u" blanco y redondeado con contorno azul marino; mascota (niña de pelo rizado) entre flores rosadas y hojas turquesa; etiquetas ovaladas con color por fruta (Locoto rojo guindo, Durazno durazno, Frutilla frambuesa, Ciruela vino, Papaya mostaza, Piña verde claro, Higo violeta, Tuna naranja), franja rosada inferior con "Producto 100% natural y sin conservantes · Pedidos: 70000000", y titular turquesa en mayúsculas gruesas ("DELICIOSAS MERMELADAS DE FRUTA NATURAL").
 
 **Familia Alimentos Naturales (18 nov):** misma mascota con flores violetas y hojas verdes, lema "Alimentos Naturales", fondos de fruta (kiwi, frutilla, pera, durazno, plátano) y la lista "Mermeladas, fruta deshidratada, cueros de fruta, pulpa de fruta".
 
@@ -67,7 +67,7 @@ Para el color de etiqueta de cada producto. Se muestran como óvalo de etiqueta 
 | Ciruela | `#5A2340` | blanco |
 | Piña | `#F4D03F` | marino |
 | Papaya | `#E9A72C` | marino |
-| Locoto | `#4E8F2A` | blanco |
+| Locoto | `#7A1F1A` | blanco |
 | Mora | `#3B1F4A` | blanco |
 | Higo | `#3A1420` | blanco |
 | Tuna | `#E86A2C` | marino |

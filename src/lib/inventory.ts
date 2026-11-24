@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Category } from '../components/Package'
+import type { Sweetener } from './brand'
 import type { Tables } from './database.types'
 import { supabase } from './supabase'
 import { toast } from './toast'
 
 export type Unit = 'g' | 'ml' | 'unidades'
 export type Variant = Tables<'variants'>
-export type Product = Omit<Tables<'products'>, 'category_id'> & {
+export type Product = Omit<Tables<'products'>, 'category_id' | 'sweetener'> & {
   category_id: Category
+  sweetener: Sweetener
   variants: Variant[]
   /** Signed URL of the photo, valid for an hour. */
   photo_url: string | null
@@ -48,6 +50,7 @@ export function useProducts() {
       return data.map((p) => ({
         ...p,
         category_id: p.category_id as Category,
+        sweetener: p.sweetener as Sweetener,
         variants: [...p.variants].sort((a, b) => a.sort_order - b.sort_order || a.quantity - b.quantity),
         photo_url: p.photo_path ? (urls.get(p.photo_path) ?? null) : null,
       }))
@@ -92,6 +95,7 @@ export type VariantInput = { id?: string; quantity: number; unit: Unit; price_bs
 export type ProductInput = {
   category_id: Category
   name: string
+  sweetener: Sweetener
   color: string
   note: string
   variants: VariantInput[]
@@ -116,7 +120,7 @@ export async function compressPhoto(file: File): Promise<Blob> {
 /** Plain Spanish message for a save error. */
 export function saveErrorMessage(e: unknown) {
   const code = (e as { code?: string })?.code
-  if (code === '23505') return 'Ya hay un producto con ese nombre en esta categoría. Usa otro nombre.'
+  if (code === '23505') return 'Ya existe un producto igual (mismo nombre y endulzante). Cambia el nombre o el endulzante.'
   if (/fetch|network/i.test(String((e as Error)?.message))) return 'No se pudo guardar. Revisa tu internet y vuelve a intentar.'
   return 'No se pudo guardar. Espera un momento y vuelve a intentar.'
 }
@@ -134,7 +138,7 @@ export function useSaveProduct(existing?: Product) {
           photo_path = path
         } else photo_path = null
       }
-      const row = { category_id: input.category_id, name: input.name.trim(), color: input.color, note: input.note.trim() || null, photo_path }
+      const row = { category_id: input.category_id, name: input.name.trim(), sweetener: input.sweetener, color: input.color, note: input.note.trim() || null, photo_path }
       const { data: product, error } = existing
         ? await supabase.from('products').update(row).eq('id', existing.id).select('id').single()
         : await supabase.from('products').insert(row).select('id').single()
@@ -172,6 +176,22 @@ export function useSetActive() {
     },
     onSettled: () => qc.invalidateQueries({ queryKey: PRODUCTS }),
   })
+}
+
+/** Another product (active or deleted) with the same category, name and sweetener. */
+export async function findTwin(input: Pick<ProductInput, 'category_id' | 'name' | 'sweetener'>, exceptId?: string) {
+  let q = supabase
+    .from('products')
+    .select('id, active')
+    .eq('category_id', input.category_id)
+    .eq('name', input.name.trim())
+    .eq('sweetener', input.sweetener)
+    .order('active', { ascending: false })
+    .limit(1)
+  if (exceptId) q = q.neq('id', exceptId)
+  const { data, error } = await q
+  if (error) throw error
+  return data[0] ?? null
 }
 
 export const isSoldOut = (p: Product) => p.variants.every((v) => v.stock === 0)

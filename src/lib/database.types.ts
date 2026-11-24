@@ -55,6 +55,7 @@ export type Database = {
           note: string | null
           photo_path: string | null
           sort_order: number
+          sweetener: string
           updated_at: string
         }
         Insert: {
@@ -67,6 +68,7 @@ export type Database = {
           note?: string | null
           photo_path?: string | null
           sort_order?: number
+          sweetener?: string
           updated_at?: string
         }
         Update: {
@@ -79,6 +81,7 @@ export type Database = {
           note?: string | null
           photo_path?: string | null
           sort_order?: number
+          sweetener?: string
           updated_at?: string
         }
         Relationships: [

@@ -4,9 +4,10 @@ import { useFieldArray, useForm } from 'react-hook-form'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { z } from 'zod'
 import { Package, type Category } from '../components/Package'
-import { CATEGORIES, catToken, FRUITS } from '../lib/brand'
+import { CATEGORIES, catToken, defaultSweetener, FRUITS, SWEETENERS, type Sweetener } from '../lib/brand'
 import {
   compressPhoto,
+  findTwin,
   saveErrorMessage,
   useCategories,
   useProducts,
@@ -19,12 +20,13 @@ import { toast } from '../lib/toast'
 
 const UNITS: Unit[] = ['g', 'ml', 'unidades']
 const CATEGORY_IDS = CATEGORIES.map((c) => c.id) as [Category, ...Category[]]
+const SWEETENER_IDS = SWEETENERS.map((s) => s.id) as [Sweetener, ...Sweetener[]]
 
 /** Shown under "Nota" as one-tap suggestions. */
 const NOTE_IDEAS: Record<Category, string[]> = {
-  jam: ['Refrigerar después de abrir', 'Endulzada con azúcar morena'],
+  jam: ['Refrigerar después de abrir'],
   dried_fruit: ['Guardar en lugar fresco y seco'],
-  fruit_leather: ['Guardar en lugar fresco y seco', 'Sin azúcar añadida'],
+  fruit_leather: ['Guardar en lugar fresco y seco'],
   fruit_pulp: ['Mantener congelada', 'No volver a congelar'],
   honey: ['Miel pura de abeja'],
 }
@@ -37,6 +39,7 @@ const num = (v: unknown) => (v === '' || v == null ? NaN : Number(String(v).repl
 const schema = z.object({
   category_id: z.enum(CATEGORY_IDS, { error: 'Elige qué producto es.' }),
   name: z.string().trim().min(1, 'Escribe el nombre, por ejemplo “Frutilla”.').max(60, 'El nombre es muy largo.'),
+  sweetener: z.enum(SWEETENER_IDS),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Elige un color.'),
   note: z.string().max(200, 'La nota es muy larga.'),
   variants: z
@@ -57,7 +60,8 @@ type FormOut = z.output<typeof schema>
 export default function ProductForm() {
   const { id } = useParams()
   const { data: products, isPending } = useProducts()
-  if (!id) return <Editor />
+  // key: /new → /:id/edit (after Recuperar) must start a fresh form, not keep the old state.
+  if (!id) return <Editor key="new" />
   if (isPending) return <p className="p-8 text-center text-xl">Cargando…</p>
   const product = products?.find((p) => p.id === id)
   if (!product)
@@ -67,7 +71,7 @@ export default function ProductForm() {
         <Link to="/" className="btn btn-primary mt-4">Volver al inventario</Link>
       </main>
     )
-  return <Editor product={product} />
+  return <Editor key={product.id} product={product} />
 }
 
 function Editor({ product }: { product?: Product }) {
@@ -77,6 +81,7 @@ function Editor({ product }: { product?: Product }) {
   const save = useSaveProduct(product)
   const setActive = useSetActive()
   const [saveError, setSaveError] = useState('')
+  const [twinId, setTwinId] = useState<string | null>(null)
 
   const preset = params.get('category') as Category | null
   const startCat = product?.category_id ?? (preset && CATEGORY_IDS.includes(preset) ? preset : undefined)
@@ -87,12 +92,14 @@ function Editor({ product }: { product?: Product }) {
     watch,
     setValue,
     control,
+    setError,
     formState: { errors },
   } = useForm<FormIn, unknown, FormOut>({
     resolver: zodResolver(schema),
     defaultValues: {
       category_id: startCat,
       name: product?.name ?? '',
+      sweetener: product?.sweetener ?? (startCat ? defaultSweetener(startCat) : 'none'),
       color: product?.color ?? '',
       note: product?.note ?? '',
       variants: product?.variants.map((v) => ({ id: v.id, quantity: v.quantity, unit: v.unit as Unit, price_bs: v.price_bs, stock: v.stock })) ?? [
@@ -103,6 +110,7 @@ function Editor({ product }: { product?: Product }) {
   const { fields, append, remove } = useFieldArray({ control, name: 'variants' })
   const category = watch('category_id')
   const color = watch('color')
+  const sweetener = watch('sweetener')
   const catRow = categories?.find((c) => c.id === category)
 
   // Photo: undefined = keep, null = removed, Blob = new.
@@ -127,6 +135,7 @@ function Editor({ product }: { product?: Product }) {
 
   function pickCategory(c: Category) {
     setValue('category_id', c, { shouldValidate: true })
+    if (!product) setValue('sweetener', defaultSweetener(c))
     const unit = categories?.find((r) => r.id === c)?.default_unit
     // New rows follow the category's usual unit; saved ones keep theirs.
     if (unit) fields.forEach((f, i) => !f.id && setValue(`variants.${i}.unit`, unit))
@@ -134,7 +143,20 @@ function Editor({ product }: { product?: Product }) {
 
   const onSubmit = handleSubmit(async (values) => {
     setSaveError('')
+    setTwinId(null)
     try {
+      const twin = await findTwin(values, product?.id)
+      if (twin?.active) {
+        const phrase = SWEETENERS.find((x) => x.id === values.sweetener)!.phrase
+        const cat = CATEGORIES.find((c) => c.id === values.category_id)!.name
+        setError('name', { message: `Ya existe «${values.name.trim()}» ${phrase} en ${cat}.` }, { shouldFocus: true })
+        return
+      }
+      // A deleted twin doesn't block saving, but on a new product it's likely the same one: offer it back.
+      if (twin && !product) {
+        setTwinId(twin.id)
+        return
+      }
       await save.mutateAsync({ ...values, photo })
       toast(`Guardado: ${values.name.trim()}`)
       navigate('/')
@@ -142,6 +164,17 @@ function Editor({ product }: { product?: Product }) {
       setSaveError(saveErrorMessage(e))
     }
   })
+
+  async function recover() {
+    if (!twinId) return
+    try {
+      await setActive.mutateAsync({ id: twinId, active: true })
+      navigate(`/products/${twinId}/edit?recovered=1`, { replace: true })
+      window.scrollTo(0, 0)
+    } catch {
+      toast('No se pudo recuperar. Revisa tu internet y vuelve a intentar.', 'error')
+    }
+  }
 
   const confirmRef = useRef<HTMLDialogElement>(null)
   async function softDelete() {
@@ -171,6 +204,12 @@ function Editor({ product }: { product?: Product }) {
       </header>
 
       <form onSubmit={onSubmit} noValidate className="space-y-10 px-4 pb-16 pt-6 md:mx-auto md:max-w-2xl md:rounded-b-lg md:bg-cream md:px-8 md:shadow-raised">
+        {product && params.has('recovered') && (
+          <p role="status" className="stitch flex items-center gap-3 rounded-md bg-white p-4 text-xl font-bold" style={{ '--stitch': 'var(--color-ochre)' } as CSSProperties}>
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-oval bg-navy text-2xl text-white">!</span>
+            Recuperaste «{product.name}». Revisa cuántos tienes ahora.
+          </p>
+        )}
         <Step n={1} title="¿Qué es?" error={errors.category_id?.message}>
           <div role="radiogroup" aria-label="Categoría" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {CATEGORIES.map((c) => {
@@ -203,7 +242,24 @@ function Editor({ product }: { product?: Product }) {
           />
         </Step>
 
-        <Step n={3} title="Elige el color" error={errors.color?.message}>
+        <Step n={3} title="¿Con qué está endulzado?">
+          <div role="radiogroup" aria-label="Endulzante" className="grid grid-cols-2 gap-3">
+            {SWEETENERS.map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                role="radio"
+                aria-checked={sweetener === x.id}
+                onClick={() => setValue('sweetener', x.id)}
+                className="min-h-16 rounded-md border-[3px] border-navy bg-white px-3 text-lg font-bold aria-checked:bg-navy aria-checked:text-white"
+              >
+                {x.label}
+              </button>
+            ))}
+          </div>
+        </Step>
+
+        <Step n={4} title="Elige el color" error={errors.color?.message}>
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
             <div className="flex w-44 shrink-0 justify-center rounded-md bg-white p-3" aria-hidden>
               {category && color ? <Package category={category} color={color} size="md" /> : <p className="py-10 text-center text-base">Elige qué es y un color para ver el envase</p>}
@@ -240,7 +296,7 @@ function Editor({ product }: { product?: Product }) {
           </div>
         </Step>
 
-        <Step n={4} title="Foto (opcional)">
+        <Step n={5} title="Foto (opcional)">
           {preview && <img src={preview} alt="Foto del producto" className="mb-3 max-h-64 rounded-md border-[3px] border-navy object-cover" />}
           <div className="flex flex-wrap gap-3">
             <label className="btn btn-secondary cursor-pointer">
@@ -259,7 +315,7 @@ function Editor({ product }: { product?: Product }) {
           </div>
         </Step>
 
-        <Step n={5} title="Tamaños y precios" error={errors.variants?.root?.message ?? errors.variants?.message}>
+        <Step n={6} title="Tamaños y precios" error={errors.variants?.root?.message ?? errors.variants?.message}>
           <div className="space-y-4">
             {fields.map((f, i) => {
               const err = errors.variants?.[i]
@@ -319,7 +375,7 @@ function Editor({ product }: { product?: Product }) {
           </div>
         </Step>
 
-        <Step n={6} title="Nota (opcional)" htmlFor="note" error={errors.note?.message}>
+        <Step n={7} title="Nota (opcional)" htmlFor="note" error={errors.note?.message}>
           <textarea id="note" rows={2} {...register('note')} className={`${field} h-auto py-3`} />
           {category && (
             <div className="mt-2 flex flex-wrap gap-2">
@@ -332,6 +388,14 @@ function Editor({ product }: { product?: Product }) {
           )}
         </Step>
 
+        {twinId && (
+          <div role="alert" className="stitch rounded-md bg-white p-4" style={{ '--stitch': 'var(--color-ochre)' } as CSSProperties}>
+            <p className="text-xl font-bold">Ya tenías «{watch('name').trim()}» guardado. ¿Quieres recuperarlo?</p>
+            <button type="button" onClick={recover} disabled={setActive.isPending} className="btn btn-accent mt-3 w-full">
+              {setActive.isPending ? 'Recuperando…' : 'Recuperar'}
+            </button>
+          </div>
+        )}
         {saveError && <FieldError>{saveError}</FieldError>}
         {Object.keys(errors).length > 0 && <FieldError>Falta algo: revisa los mensajes en rojo.</FieldError>}
         <button type="submit" disabled={save.isPending || photoBusy} className="btn btn-primary min-h-16 w-full text-xl">
