@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider, useSession } from './lib/auth'
-import Home from './pages/Home'
+import { Toaster } from './components/Toaster'
+import Inventory from './pages/Inventory'
 import Login from './pages/Login'
+import ProductForm from './pages/ProductForm'
 import StyleGuide from './pages/StyleGuide'
 
 function RequireSession() {
@@ -20,10 +22,13 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/style" element={<StyleGuide />} />
           <Route element={<RequireSession />}>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Inventory />} />
+            <Route path="/products/new" element={<ProductForm />} />
+            <Route path="/products/:id/edit" element={<ProductForm />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
+        <Toaster />
       </BrowserRouter>
     </AuthProvider>
   )
