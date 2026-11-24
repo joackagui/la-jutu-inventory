@@ -19,6 +19,8 @@ export type CatalogData = {
   sections: { category: Category; products: CatalogProduct[] }[]
   deliveryPoints: string[]
   whatsapp: string
+  /** Pre-filled text of the WhatsApp chat the QR opens. */
+  message: string
   facebook: string
   date: Date
   origin: string
@@ -214,7 +216,7 @@ function Qr({ text, size, color }: { text: string; size: number; color: string }
 
 function Closing({ data }: { data: CatalogData }) {
   const c = C()
-  const url = `https://wa.me/${data.whatsapp}?text=${encodeURIComponent("Hola la dueña, vi tu catálogo de La Jut'u y quiero pedir…")}`
+  const url = `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(data.message)}`
   const date = data.date.toLocaleDateString('es-BO', { day: 'numeric', month: 'long' })
   return (
     <View wrap={false} style={{ marginTop: 14, padding: 18, borderRadius: 16, backgroundColor: c.cream, borderWidth: 2, borderStyle: 'dashed', borderColor: c.teal }}>

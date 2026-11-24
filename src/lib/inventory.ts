@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Category } from '../components/Package'
 import type { Sweetener } from './brand'
-import type { Tables } from './database.types'
+import type { Database, Tables } from './database.types'
 import { supabase } from './supabase'
 import { toast } from './toast'
 
@@ -205,4 +205,85 @@ export function formatQuantity(quantity: number, unit: string) {
 /** "Bs 25" or "Bs 25,50". */
 export function formatPrice(price: number) {
   return `Bs ${price.toLocaleString('es-BO', { minimumFractionDigits: Number.isInteger(price) ? 0 : 2, maximumFractionDigits: 2 })}`
+}
+
+export const DEFAULT_WHATSAPP_MESSAGE = "Hola la dueña, vi tu catálogo de La Jut'u y quiero pedir…"
+
+export function useSettings() {
+  return useQuery({
+    queryKey: ['settings'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('settings').select('*').single()
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export type SettingsInput = {
+  catalog_message: string
+  facebook: string
+  delivery_points: string[]
+  quick_sizes: Record<Category, number[]>
+}
+
+export function useSaveSettings() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: SettingsInput) => {
+      const { error } = await supabase
+        .from('settings')
+        .update({ catalog_message: input.catalog_message.trim() || null, facebook: input.facebook.trim() || null, delivery_points: input.delivery_points })
+        .eq('id', true)
+      if (error) throw error
+      for (const [id, sizes] of Object.entries(input.quick_sizes)) {
+        const { error: e } = await supabase.from('categories').update({ quick_sizes: sizes }).eq('id', id)
+        if (e) throw e
+      }
+    },
+    onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: ['settings'] }), qc.invalidateQueries({ queryKey: ['categories'] })]),
+  })
+}
+
+/** Soft-deleted products (the "papelera"). */
+export function useTrash() {
+  return useQuery({
+    queryKey: ['trash'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('products').select('id, name, category_id, photo_path, updated_at').eq('active', false).order('updated_at', { ascending: false })
+      if (error) throw error
+      return data.map((p) => ({ ...p, category_id: p.category_id as Category }))
+    },
+  })
+}
+
+/** Deletes trashed products for good: sizes go with them (cascade), photos are removed from storage. */
+export function useEmptyTrash() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (items: { id: string; photo_path: string | null }[]) => {
+      const { error } = await supabase.from('products').delete().in('id', items.map((p) => p.id)).eq('active', false)
+      if (error) throw error
+      const photos = items.flatMap((p) => (p.photo_path ? [p.photo_path] : []))
+      // A leftover photo is only wasted space, so a failure here is not reported.
+      if (photos.length) await supabase.storage.from('products').remove(photos)
+    },
+    onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: ['trash'] }), qc.invalidateQueries({ queryKey: ['history'] })]),
+  })
+}
+
+export type Movement = Database['public']['Functions']['stock_history']['Returns'][number]
+const HISTORY_PAGE = 100
+
+export function useHistory() {
+  return useInfiniteQuery({
+    queryKey: ['history'],
+    initialPageParam: undefined as number | undefined,
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await supabase.rpc('stock_history', { before_id: pageParam, max_rows: HISTORY_PAGE })
+      if (error) throw error
+      return data
+    },
+    getNextPageParam: (last) => (last.length === HISTORY_PAGE ? last[last.length - 1].id : undefined),
+  })
 }

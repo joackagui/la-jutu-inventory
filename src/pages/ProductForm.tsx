@@ -19,6 +19,8 @@ import {
 import { toast } from '../lib/toast'
 
 const UNITS: Unit[] = ['g', 'ml', 'unidades']
+/** Used until the categories (with their own default unit) have loaded. */
+const fallbackUnit = (c?: Category): Unit => (c === 'fruit_leather' ? 'unidades' : 'g')
 const CATEGORY_IDS = CATEGORIES.map((c) => c.id) as [Category, ...Category[]]
 const SWEETENER_IDS = SWEETENERS.map((s) => s.id) as [Sweetener, ...Sweetener[]]
 
@@ -104,7 +106,7 @@ function Editor({ product }: { product?: Product }) {
       color: product?.color ?? '',
       note: product?.note ?? '',
       variants: product?.variants.map((v) => ({ id: v.id, quantity: v.quantity, unit: v.unit as Unit, price_bs: v.price_bs, stock: v.stock })) ?? [
-        { quantity: startCat === 'jam' ? 400 : EMPTY, unit: startCat === 'fruit_leather' ? 'unidades' : 'g', price_bs: EMPTY, stock: 0 },
+        { quantity: startCat === 'jam' ? 400 : EMPTY, unit: fallbackUnit(startCat), price_bs: EMPTY, stock: 0 },
       ],
     },
   })
@@ -370,7 +372,7 @@ function Editor({ product }: { product?: Product }) {
             <button
               type="button"
               className="btn btn-secondary w-full"
-              onClick={() => append({ quantity: EMPTY, unit: catRow?.default_unit ?? 'g', price_bs: EMPTY, stock: 0 })}
+              onClick={() => append({ quantity: EMPTY, unit: catRow?.default_unit ?? fallbackUnit(category), price_bs: EMPTY, stock: 0 })}
             >
               + Agregar otro tamaño
             </button>

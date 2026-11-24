@@ -28,3 +28,7 @@ dist-ssr
 # Installed skills (reinstall from skills-lock.json)
 .agents/
 .claude/skills/
+
+# Playwright
+test-results/
+playwright-report/

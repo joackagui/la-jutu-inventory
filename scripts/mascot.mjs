@@ -34,3 +34,14 @@ const circle = await sharp(SRC)
 await sharp(circle).toFile(`${OUT}/mascot.png`)
 for (const s of [192, 512]) await sharp(circle).resize(s, s).toFile(`${OUT}/mascot-${s}.png`)
 console.log('Done:', OUT)
+
+// Maskable icons: the round logo at 78% on kraft, so launchers that crop to a circle or squircle keep it whole.
+const KRAFT = '#EBDCC3'
+for (const s of [192, 512]) {
+  const inner = Math.round(s * 0.78)
+  await sharp({ create: { width: s, height: s, channels: 4, background: KRAFT } })
+    .composite([{ input: await sharp(circle).resize(inner, inner).toBuffer(), gravity: 'center' }])
+    .png()
+    .toFile(`${OUT}/mascot-maskable-${s}.png`)
+}
+console.log('Maskable icons done')

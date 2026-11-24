@@ -1,23 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { Package, type Category } from '../components/Package'
 import { CATEGORIES, catToken, FRUITS } from '../lib/brand'
-import { useProducts, type Product } from '../lib/inventory'
-import { supabase } from '../lib/supabase'
+import { DEFAULT_WHATSAPP_MESSAGE, useProducts, useSettings, type Product } from '../lib/inventory'
 import type { CatalogData } from '../pdf/CatalogDocument'
 import { toast } from '../lib/toast'
-
-function useSettings() {
-  return useQuery({
-    queryKey: ['settings'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('settings').select('*').single()
-      if (error) throw error
-      return data
-    },
-  })
-}
 
 /** Only what can be sold today: variants with stock, products with at least one. */
 const inStock = (p: Product) => ({ ...p, variants: p.variants.filter((v) => v.stock > 0) })
@@ -61,6 +48,7 @@ export default function Catalog() {
           sections,
           deliveryPoints: settings.delivery_points,
           whatsapp: settings.whatsapp,
+          message: settings.catalog_message ?? DEFAULT_WHATSAPP_MESSAGE,
           facebook: settings.facebook ?? "La Jut'u",
           date: new Date(),
           origin: location.origin,

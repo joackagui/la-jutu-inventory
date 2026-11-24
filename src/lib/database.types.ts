@@ -200,6 +200,19 @@ export type Database = {
         Args: { delta: number; variant_id: string }
         Returns: number
       }
+      stock_history: {
+        Args: { before_id?: number; max_rows?: number }
+        Returns: {
+          created_at: string
+          delta: number
+          id: number
+          product_name: string
+          quantity: number
+          resulting_stock: number
+          unit: string
+          user_name: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
