@@ -93,6 +93,7 @@ function Editor({ product }: { product?: Product }) {
     setValue,
     control,
     setError,
+    getValues,
     formState: { errors },
   } = useForm<FormIn, unknown, FormOut>({
     resolver: zodResolver(schema),
@@ -138,7 +139,8 @@ function Editor({ product }: { product?: Product }) {
     if (!product) setValue('sweetener', defaultSweetener(c))
     const unit = categories?.find((r) => r.id === c)?.default_unit
     // New rows follow the category's usual unit; saved ones keep theirs.
-    if (unit) fields.forEach((f, i) => !f.id && setValue(`variants.${i}.unit`, unit))
+    // (useFieldArray's `f.id` is its own render key, so the saved row id is read from the form values.)
+    if (unit) fields.forEach((_, i) => !getValues(`variants.${i}.id`) && setValue(`variants.${i}.unit`, unit))
   }
 
   const onSubmit = handleSubmit(async (values) => {
@@ -352,7 +354,7 @@ function Editor({ product }: { product?: Product }) {
                       <input inputMode="decimal" {...register(`variants.${i}.price_bs`, { setValueAs: num })} aria-invalid={!!err?.price_bs} className={field} />
                     </label>
                     <label className="text-base font-semibold">
-                      {f.id ? '¿Cuántos hay?' : '¿Cuántos hay ahora?'}
+                      {getValues(`variants.${i}.id`) ? '¿Cuántos hay ahora?' : '¿Cuántos hay?'}
                       <input inputMode="numeric" {...register(`variants.${i}.stock`, { setValueAs: num })} aria-invalid={!!err?.stock} className={field} />
                     </label>
                   </div>
