@@ -200,6 +200,7 @@ export type Database = {
         Args: { delta: number; variant_id: string }
         Returns: number
       }
+      keep_alive: { Args: never; Returns: number }
       stock_history: {
         Args: { before_id?: number; max_rows?: number }
         Returns: {

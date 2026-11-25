@@ -20,9 +20,10 @@ jobs:
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
             echo "::error::Missing SUPABASE_URL or SUPABASE_ANON_KEY secret"; exit 1
           fi
-          # With the public key and RLS on, this returns an empty list, but it still reaches the database.
-          status=$(curl -sS -o /dev/null -w '%{http_code}' \
-            "$SUPABASE_URL/rest/v1/categories?select=id&limit=1" \
-            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          # keep_alive() only runs "select 1"; anon can call it but can't read any table.
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+            "$SUPABASE_URL/rest/v1/rpc/keep_alive" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" -d '{}')
           echo "HTTP $status"
           [ "$status" = "200" ]

@@ -85,7 +85,7 @@ La base de datos está en `supabase/migrations/` (con RLS en todas las tablas). 
 
 ### Que Supabase no se pause
 
-El plan gratis de Supabase pausa el proyecto tras una semana sin uso. [.github/workflows/mantener-supabase.yml](.github/workflows/mantener-supabase.yml) hace una consulta pequeña cada 3 días. Necesita dos secrets en GitHub:
+El plan gratis de Supabase pausa el proyecto tras una semana sin uso. [.github/workflows/keep-supabase-awake.yml](.github/workflows/keep-supabase-awake.yml) hace una consulta pequeña cada 3 días. Necesita dos secrets en GitHub:
 
 1. En GitHub abre el repositorio → **Settings → Secrets and variables → Actions**.
 2. Toca **New repository secret**, nombre `SUPABASE_URL`, valor igual a `VITE_SUPABASE_URL` → **Add secret**.
