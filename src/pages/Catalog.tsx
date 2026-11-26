@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { Package, type Category } from '../components/Package'
 import { CATEGORIES, catToken, FRUITS } from '../lib/brand'
-import { DEFAULT_WHATSAPP_MESSAGE, useProducts, useSettings, type Product } from '../lib/inventory'
+import { useProducts, useSettings, whatsappMessage, type Product } from '../lib/inventory'
 import type { CatalogData } from '../pdf/CatalogDocument'
 import { toast } from '../lib/toast'
 
@@ -48,8 +48,9 @@ export default function Catalog() {
           sections,
           deliveryPoints: settings.delivery_points,
           whatsapp: settings.whatsapp,
-          message: settings.catalog_message ?? DEFAULT_WHATSAPP_MESSAGE,
-          facebook: settings.facebook ?? "La Jut'u",
+          message: whatsappMessage(settings),
+          owner: settings.owner_name ?? '',
+          facebook: settings.facebook,
           date: new Date(),
           origin: location.origin,
         }

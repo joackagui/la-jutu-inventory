@@ -144,8 +144,8 @@ insert into public.categorias (id, nombre, color_acento, unidad_por_defecto, tam
   ('pulpa_fruta',        'Pulpa de fruta',     '#E07B39', 'g',        '{250,500,1000}',     false, 4),
   ('miel',               'Miel',               '#C9A15A', 'g',        '{250,500,1000}',     true,  5);
 
-insert into public.ajustes (whatsapp, facebook, puntos_entrega) values
-  ('59170000000', 'La Jut''u', '{"Punto de entrega 1","Punto de entrega 2","Punto de entrega 3","Punto de entrega 4"}');
+-- Empty on purpose: the owner fills in her business data in the app (/setup).
+insert into public.ajustes (whatsapp) values ('');
 
 -- Un producto de ejemplo por categoría, con 0 de stock. Precio en 0: falta el real.
 with p as (

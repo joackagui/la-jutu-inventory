@@ -4,19 +4,16 @@ Dirección: **"Etiqueta sobre kraft"**. La app se siente como las etiquetas de l
 
 Usuaria principal: la dueña, que sabe poco de tecnología. Todo en español de Bolivia, botones grandes, cero jerga. Ante la duda, más grande y más simple.
 
-## 1. Origen (design/artwork/)
+## 1. Origen (artes originales, en `design/private/`, fuera de git)
 
-**Familia Mermeladas (16 nov):** logotipo "La Jut'u" blanco y redondeado con contorno azul marino; mascota (niña de pelo rizado) entre flores rosadas y hojas turquesa; etiquetas ovaladas con color por fruta (Locoto rojo guindo, Durazno durazno, Frutilla frambuesa, Ciruela vino, Papaya mostaza, Piña verde claro, Higo violeta, Tuna naranja), franja rosada inferior con "Producto 100% natural y sin conservantes · Pedidos: 70000000", y titular turquesa en mayúsculas gruesas ("DELICIOSAS MERMELADAS DE FRUTA NATURAL").
+**Familia Mermeladas (16 nov):** logotipo "La Jut'u" blanco y redondeado con contorno azul marino; mascota (niña de pelo rizado) entre flores rosadas y hojas turquesa; etiquetas ovaladas con color por fruta (Locoto rojo guindo, Durazno durazno, Frutilla frambuesa, Ciruela vino, Papaya mostaza, Piña verde claro, Higo violeta, Tuna naranja), franja rosada inferior con "Producto 100% natural y sin conservantes · Pedidos: <WhatsApp>", y titular turquesa en mayúsculas gruesas ("DELICIOSAS MERMELADAS DE FRUTA NATURAL").
 
 **Familia Alimentos Naturales (18 nov):** misma mascota con flores violetas y hojas verdes, lema "Alimentos Naturales", fondos de fruta (kiwi, frutilla, pera, durazno, plátano) y la lista "Mermeladas, fruta deshidratada, cueros de fruta, pulpa de fruta".
-
-> ⚠️ La etiqueta física de la foto (16.24.37) dice **70000001**. El número correcto es **70000000**. Nunca copiar el número de ese arte.
 
 Datos de marca que pueden aparecer en la app y el PDF:
 
 - Lema: **Alimentos Naturales** (las etiquetas de mermelada dicen "Sabor Natural").
-- WhatsApp: **+591 70000000** · Facebook: **La Jut'u**.
-- Entregas: Punto de entrega 1, Punto de entrega 2, Punto de entrega 3 y Punto de entrega 4.
+- Contacto (nombre de la dueña, WhatsApp, Facebook, puntos de entrega): **solo** desde la tabla `settings`, nunca escritos en el código ni en este documento. En ejemplos usar `+591 70000000` y "Punto de entrega 1".
 
 ## 2. Colores
 

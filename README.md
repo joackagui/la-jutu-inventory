@@ -14,15 +14,15 @@ Hecha con React + Vite + TypeScript, Tailwind CSS v4, Supabase (base de datos y 
 <td><b>1. Entra.</b> Abre la app desde el ícono de la mascota en tu celular. Escribe tu correo y tu contraseña y toca <b>Entrar</b>. La app te recuerda: no tendrás que hacerlo cada vez.</td>
 </tr>
 <tr>
-<td><img src="docs/img/user-2-inventario.png" alt="Inventario con botones más y menos" width="260"></td>
+<td><img src="docs/img/user-2-inventory.png" alt="Inventario con botones más y menos" width="260"></td>
 <td><b>2. Cuenta lo que tienes.</b> Cuando vendas un frasco, toca <b>−</b>. Cuando prepares más, toca <b>+</b>. El número grande es lo que te queda. Arriba puedes elegir una categoría o buscar por nombre.</td>
 </tr>
 <tr>
-<td><img src="docs/img/user-3-nuevo.png" alt="Formulario de producto nuevo" width="260"></td>
+<td><img src="docs/img/user-3-new-product.png" alt="Formulario de producto nuevo" width="260"></td>
 <td><b>3. Agrega o cambia un producto.</b> Toca <b>+ Nuevo producto</b> (abajo) o <b>Editar</b> en una tarjeta. Sigue los pasos: qué es, nombre, con qué está endulzado, color, foto, tamaños y precios. Al final toca <b>Guardar</b>. Si borras algo por error, toca <b>Deshacer</b>.</td>
 </tr>
 <tr>
-<td><img src="docs/img/user-4-catalogo.png" alt="Catálogo en PDF" width="260"></td>
+<td><img src="docs/img/user-4-catalog.png" alt="Catálogo en PDF" width="260"></td>
 <td><b>4. Manda el catálogo.</b> Toca <b>Catálogo</b> (arriba). Deja marcadas las categorías que quieras mostrar; el catálogo solo muestra lo que tiene stock. Toca <b>Enviar por WhatsApp</b> y elige el chat del cliente.</td>
 </tr>
 <tr>

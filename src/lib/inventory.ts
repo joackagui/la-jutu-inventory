@@ -207,7 +207,18 @@ export function formatPrice(price: number) {
   return `Bs ${price.toLocaleString('es-BO', { minimumFractionDigits: Number.isInteger(price) ? 0 : 2, maximumFractionDigits: 2 })}`
 }
 
-export const DEFAULT_WHATSAPP_MESSAGE = "Hola la dueña, vi tu catálogo de La Jut'u y quiero pedir…"
+export type Settings = Tables<'settings'>
+
+/** The pre-filled WhatsApp text when the owner hasn't written her own. No real data lives in the code. */
+export const defaultMessage = (owner: string) => `Hola ${owner}, vi tu catálogo de La Jut'u y quiero pedir…`
+export const whatsappMessage = (s: Settings) => s.catalog_message ?? defaultMessage(s.owner_name ?? '')
+
+/** WhatsApp is stored as 591 + the 8-digit Bolivian number. */
+export const WHATSAPP_RE = /^591\d{8}$/
+
+/** Everything the PDF and the WhatsApp link need. Until then the app asks for it (/setup). */
+export const isSetupComplete = (s: Settings) =>
+  !!s.owner_name?.trim() && WHATSAPP_RE.test(s.whatsapp) && s.delivery_points.some((p) => p.trim())
 
 export function useSettings() {
   return useQuery({
@@ -220,28 +231,29 @@ export function useSettings() {
   })
 }
 
-export type SettingsInput = {
-  catalog_message: string
-  facebook: string
-  delivery_points: string[]
-  quick_sizes: Record<Category, number[]>
-}
+export type BusinessInput = Pick<Settings, 'owner_name' | 'whatsapp' | 'facebook' | 'delivery_points' | 'catalog_message'>
 
-export function useSaveSettings() {
+export function useSaveBusiness() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (input: SettingsInput) => {
-      const { error } = await supabase
-        .from('settings')
-        .update({ catalog_message: input.catalog_message.trim() || null, facebook: input.facebook.trim() || null, delivery_points: input.delivery_points })
-        .eq('id', true)
+    mutationFn: async (input: BusinessInput) => {
+      const { error } = await supabase.from('settings').update(input).eq('id', true)
       if (error) throw error
-      for (const [id, sizes] of Object.entries(input.quick_sizes)) {
-        const { error: e } = await supabase.from('categories').update({ quick_sizes: sizes }).eq('id', id)
-        if (e) throw e
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['settings'] }),
+  })
+}
+
+export function useSaveQuickSizes() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (sizes: Record<Category, number[]>) => {
+      for (const [id, quick_sizes] of Object.entries(sizes)) {
+        const { error } = await supabase.from('categories').update({ quick_sizes }).eq('id', id)
+        if (error) throw error
       }
     },
-    onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: ['settings'] }), qc.invalidateQueries({ queryKey: ['categories'] })]),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['categories'] }),
   })
 }
 

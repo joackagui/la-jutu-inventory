@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { Category } from '../components/Package'
 import { CATEGORIES } from '../lib/brand'
+import { Block, BusinessForm, Err, field } from '../components/BusinessForm'
 import {
-  DEFAULT_WHATSAPP_MESSAGE,
   formatQuantity,
   useCategories,
   useEmptyTrash,
   useHistory,
-  useSaveSettings,
+  useSaveQuickSizes,
   useSetActive,
   useSettings,
   useTrash,
@@ -16,10 +16,8 @@ import {
 } from '../lib/inventory'
 import { toast } from '../lib/toast'
 
-const field =
-  'mt-1 block min-h-14 w-full rounded-md border-[3px] border-navy bg-white px-3 text-xl text-navy outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-teal aria-[invalid=true]:border-error'
-
 export default function Settings() {
+  const { data: settings } = useSettings()
   return (
     <div className="min-h-svh pb-16">
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b-4 border-dashed border-ochre bg-cream px-4 py-3">
@@ -27,7 +25,8 @@ export default function Settings() {
         <h1 className="font-title text-2xl font-bold">Ajustes</h1>
       </header>
       <main className="mx-auto max-w-2xl space-y-12 px-4 pt-6">
-        <ContactForm />
+        {settings ? <BusinessForm settings={settings} submitLabel="Guardar datos" onSaved={() => toast('Datos guardados.')} /> : <p className="text-xl">Cargando…</p>}
+        <QuickSizes />
         <Trash />
         <History />
       </main>
@@ -35,46 +34,26 @@ export default function Settings() {
   )
 }
 
-function Block({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="stitch rounded-lg bg-cream p-5 shadow-paper">
-      <h2 className="mb-4 font-title text-2xl font-bold">{title}</h2>
-      {children}
-    </section>
-  )
-}
-
-function ContactForm() {
-  const { data: settings } = useSettings()
+function QuickSizes() {
   const { data: categories } = useCategories()
-  const save = useSaveSettings()
-  const [message, setMessage] = useState('')
-  const [facebook, setFacebook] = useState('')
-  const [points, setPoints] = useState<string[]>([])
+  const save = useSaveQuickSizes()
   const [sizes, setSizes] = useState<Record<string, string>>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
   const loaded = useRef(false)
 
   // Fill the form once, when the data arrives.
   useEffect(() => {
-    if (loaded.current || !settings || !categories) return
+    if (loaded.current || !categories) return
     loaded.current = true
-    setMessage(settings.catalog_message ?? DEFAULT_WHATSAPP_MESSAGE)
-    setFacebook(settings.facebook ?? '')
-    setPoints(settings.delivery_points.length ? settings.delivery_points : [''])
     setSizes(Object.fromEntries(categories.map((c) => [c.id, c.quick_sizes.map((n) => n.toLocaleString('es-BO', { useGrouping: false })).join(', ')])))
-  }, [settings, categories])
+  }, [categories])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     const errs: Record<string, string> = {}
-    const cleanPoints = points.map((p) => p.trim()).filter(Boolean)
-    if (!cleanPoints.length) errs.points = 'Escribe al menos un punto de entrega.'
-    if (message.trim().length > 300) errs.message = 'El mensaje es muy largo. Usa menos de 300 letras.'
     const quick = {} as Record<Category, number[]>
     for (const c of CATEGORIES) {
-      const parts = (sizes[c.id] ?? '').split(/[\s,;]+/).filter(Boolean)
-      const nums = parts.map((p) => Number(p))
+      const nums = (sizes[c.id] ?? '').split(/[\s,;]+/).filter(Boolean).map(Number)
       if (nums.some((n) => !Number.isFinite(n) || n <= 0)) errs[c.id] = 'Escribe solo números mayores que 0, separados por comas. Ej.: 250, 400, 500'
       else if (nums.length > 6) errs[c.id] = 'Pon como máximo 6 tamaños.'
       else quick[c.id] = [...new Set(nums)].sort((a, b) => a - b)
@@ -82,46 +61,16 @@ function ContactForm() {
     setErrors(errs)
     if (Object.keys(errs).length) return
     try {
-      await save.mutateAsync({ catalog_message: message, facebook, delivery_points: cleanPoints, quick_sizes: quick })
-      setPoints(cleanPoints)
-      toast('Ajustes guardados.')
+      await save.mutateAsync(quick)
+      toast('Tamaños guardados.')
     } catch {
       toast('No se pudo guardar. Revisa tu internet y vuelve a intentar.', 'error')
     }
   }
 
-  if (!settings || !categories) return <p className="text-xl">Cargando…</p>
+  if (!categories) return null
   return (
-    <form onSubmit={submit} noValidate className="space-y-12">
-      <Block title="Contacto">
-        <label htmlFor="message" className="text-lg font-semibold">Mensaje de WhatsApp</label>
-        <p className="text-base">Es lo que aparece escrito cuando un cliente escanea el código del catálogo.</p>
-        <textarea id="message" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} aria-invalid={!!errors.message} className={`${field} py-3`} />
-        {errors.message && <Err>{errors.message}</Err>}
-        <label htmlFor="facebook" className="mt-5 block text-lg font-semibold">Facebook</label>
-        <input id="facebook" value={facebook} onChange={(e) => setFacebook(e.target.value)} className={field} />
-      </Block>
-
-      <Block title="Puntos de entrega">
-        <ul className="space-y-3">
-          {points.map((p, i) => (
-            <li key={i} className="flex items-end gap-2">
-              <label className="flex-1 text-base font-semibold">
-                Punto {i + 1}
-                <input value={p} onChange={(e) => setPoints(points.map((x, j) => (j === i ? e.target.value : x)))} className={field} />
-              </label>
-              {points.length > 1 && (
-                <button type="button" onClick={() => setPoints(points.filter((_, j) => j !== i))} className="btn btn-secondary min-h-14 px-4 text-base text-error" aria-label={`Quitar ${p || `punto ${i + 1}`}`}>
-                  Quitar
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-        {errors.points && <Err>{errors.points}</Err>}
-        <button type="button" onClick={() => setPoints([...points, ''])} className="btn btn-secondary mt-4 w-full">+ Agregar punto</button>
-      </Block>
-
+    <form onSubmit={submit} noValidate>
       <Block title="Tamaños rápidos">
         <p className="mb-3 text-base">Los botones de cantidad que salen al crear un producto. Sepáralos con comas.</p>
         <div className="space-y-4">
@@ -135,12 +84,10 @@ function ContactForm() {
             </div>
           ))}
         </div>
+        <button type="submit" disabled={save.isPending} className="btn btn-primary mt-6 w-full">
+          {save.isPending ? 'Guardando…' : 'Guardar tamaños'}
+        </button>
       </Block>
-
-      {Object.keys(errors).length > 0 && <Err>Falta algo: revisa los mensajes en rojo.</Err>}
-      <button type="submit" disabled={save.isPending} className="btn btn-primary min-h-16 w-full text-xl">
-        {save.isPending ? 'Guardando…' : 'Guardar ajustes'}
-      </button>
     </form>
   )
 }
@@ -267,14 +214,5 @@ function History() {
         </div>
       )}
     </Block>
-  )
-}
-
-function Err({ children }: { children: ReactNode }) {
-  return (
-    <p role="alert" className="mt-2 flex items-start gap-2 text-lg font-semibold text-error">
-      <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-oval bg-error text-base text-white">!</span>
-      {children}
-    </p>
   )
 }

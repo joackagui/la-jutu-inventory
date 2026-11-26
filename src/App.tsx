@@ -1,6 +1,7 @@
 import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider, useSession } from './lib/auth'
+import { isSetupComplete, useSettings } from './lib/inventory'
 import { Toaster } from './components/Toaster'
 import Inventory from './pages/Inventory'
 import Login from './pages/Login'
@@ -10,6 +11,7 @@ import StyleGuide from './pages/StyleGuide'
 const ProductForm = lazy(() => import('./pages/ProductForm'))
 const Catalog = lazy(() => import('./pages/Catalog'))
 const Settings = lazy(() => import('./pages/Settings'))
+const Setup = lazy(() => import('./pages/Setup'))
 
 function Loading() {
   return (
@@ -54,6 +56,14 @@ function RequireSession() {
   return <Outlet />
 }
 
+/** Until the business data is filled in, every screen sends the owner to /setup. */
+function RequireSetup() {
+  const { data: settings } = useSettings()
+  const { pathname } = useLocation()
+  if (settings && !isSetupComplete(settings) && pathname !== '/setup') return <Navigate to="/setup" replace />
+  return <Outlet />
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -62,12 +72,15 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/style" element={<StyleGuide />} />
           <Route element={<RequireSession />}>
-            <Route path="/" element={<Inventory />} />
-            <Route path="/products/new" element={<Suspense fallback={<Loading />}><ProductForm /></Suspense>} />
-            <Route path="/products/:id/edit" element={<Suspense fallback={<Loading />}><ProductForm /></Suspense>} />
-            <Route path="/catalog" element={<Suspense fallback={<Loading />}><Catalog /></Suspense>} />
-            <Route path="/settings" element={<Suspense fallback={<Loading />}><Settings /></Suspense>} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route element={<RequireSetup />}>
+              <Route path="/" element={<Inventory />} />
+              <Route path="/products/new" element={<Suspense fallback={<Loading />}><ProductForm /></Suspense>} />
+              <Route path="/products/:id/edit" element={<Suspense fallback={<Loading />}><ProductForm /></Suspense>} />
+              <Route path="/catalog" element={<Suspense fallback={<Loading />}><Catalog /></Suspense>} />
+              <Route path="/settings" element={<Suspense fallback={<Loading />}><Settings /></Suspense>} />
+              <Route path="/setup" element={<Suspense fallback={<Loading />}><Setup /></Suspense>} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
           </Route>
         </Routes>
         <Toaster />

@@ -9,10 +9,11 @@ export function Header() {
   const session = useSession()
   const menu = useRef<HTMLDetailsElement>(null)
   const { data: settings } = useSettings()
-  const waLink = `https://wa.me/${settings?.whatsapp ?? '59170000000'}`
+  const waLink = settings && `https://wa.me/${settings.whatsapp}`
 
   async function copyWhatsApp() {
     if (menu.current) menu.current.open = false
+    if (!waLink) return
     try {
       await navigator.clipboard.writeText(waLink)
       toast('Enlace copiado. Pégalo en el chat del cliente.')
@@ -41,7 +42,7 @@ export function Header() {
           Menú
         </summary>
         <div className="absolute right-0 z-10 mt-3 flex w-72 flex-col gap-2 rounded-md bg-cream p-2 shadow-raised outline-2 outline-navy">
-          <button className="btn btn-secondary w-full" onClick={copyWhatsApp}>Copiar enlace de WhatsApp</button>
+          <button className="btn btn-secondary w-full" onClick={copyWhatsApp} disabled={!waLink}>Copiar enlace de WhatsApp</button>
           <Link to="/settings" className="btn btn-secondary w-full">Ajustes</Link>
           <button className="btn btn-secondary w-full" onClick={() => supabase.auth.signOut()}>
             Cerrar sesión

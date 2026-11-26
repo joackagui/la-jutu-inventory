@@ -32,3 +32,6 @@ dist-ssr
 # Playwright
 test-results/
 playwright-report/
+
+# Original artwork with real contact data (kept out of the public repo)
+design/private/

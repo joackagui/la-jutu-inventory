@@ -100,6 +100,7 @@ export type Database = {
           delivery_points: string[]
           facebook: string | null
           id: boolean
+          owner_name: string | null
           whatsapp: string
         }
         Insert: {
@@ -107,6 +108,7 @@ export type Database = {
           delivery_points?: string[]
           facebook?: string | null
           id?: boolean
+          owner_name?: string | null
           whatsapp: string
         }
         Update: {
@@ -114,6 +116,7 @@ export type Database = {
           delivery_points?: string[]
           facebook?: string | null
           id?: boolean
+          owner_name?: string | null
           whatsapp?: string
         }
         Relationships: []

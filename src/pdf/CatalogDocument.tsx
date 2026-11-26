@@ -21,7 +21,9 @@ export type CatalogData = {
   whatsapp: string
   /** Pre-filled text of the WhatsApp chat the QR opens. */
   message: string
-  facebook: string
+  /** Read from settings, like every business detail below: nothing real is hard-coded. */
+  owner: string
+  facebook: string | null
   date: Date
   origin: string
 }
@@ -101,8 +103,8 @@ function Footer({ data }: { data: CatalogData }) {
   const phone = data.whatsapp.replace(/^591/, '')
   return (
     <View fixed style={[s.footer, { color: c.navy }]}>
-      <Text>Pedidos: la dueña · {phone}</Text>
-      <Text>Facebook: {data.facebook}</Text>
+      <Text>Pedidos: {data.owner} · {phone}</Text>
+      {data.facebook && <Text>Facebook: {data.facebook}</Text>}
     </View>
   )
 }
@@ -225,7 +227,7 @@ function Closing({ data }: { data: CatalogData }) {
         <View style={{ padding: 6, borderRadius: 10, backgroundColor: 'white', borderWidth: 2, borderColor: c.navy }}>
           <Qr text={url} size={118} color={c.navy} />
         </View>
-        <Text style={{ flex: 1, fontSize: 14, lineHeight: 1.35, color: c.navy }}>Escanea el código y escríbele a la dueña por WhatsApp.</Text>
+        <Text style={{ flex: 1, fontSize: 14, lineHeight: 1.35, color: c.navy }}>Escanea el código y escríbele a {data.owner} por WhatsApp.</Text>
       </View>
       <Text style={{ fontWeight: 700, fontSize: 15, marginTop: 16, color: c.navy }}>Puntos de entrega</Text>
       <View style={{ marginTop: 2 }}>

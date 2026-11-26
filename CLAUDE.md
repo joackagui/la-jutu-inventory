@@ -14,7 +14,7 @@ Usuaria principal: la dueña, que sabe poco de tecnología. Todo en **español d
 
 Cada producto tiene una o varias **presentaciones**: cantidad + unidad (`g`, `ml` o `unidades`) + precio en Bs + stock. Mermelada normal: 400 g.
 
-Datos de contacto: WhatsApp +591 **70000000** (no 70000001, que aparece por error en una etiqueta), Facebook "La Jut'u". Entregas: Punto de entrega 1, Punto de entrega 2, Punto de entrega 3 y Punto de entrega 4.
+Datos del negocio (nombre de la dueña, WhatsApp, Facebook, puntos de entrega, mensaje del catálogo): viven **solo** en la tabla `settings` de Supabase y se editan en la app (`/setup` y Ajustes). El repositorio es público: **nunca** escribir datos reales en el código, migraciones, pruebas, documentos ni capturas; usar ejemplos (`+591 70000000`, "Punto de entrega 1"). Las pruebas y capturas que necesiten datos del negocio interceptan Supabase con `page.route`, sin tocar la fila real de `settings`.
 
 ## Stack
 
@@ -30,7 +30,7 @@ Datos de contacto: WhatsApp +591 **70000000** (no 70000001, que aparece por erro
 - Seguir **siempre** [design/DESIGN.md](design/DESIGN.md): colores, fuentes, tamaños, estados y reglas de accesibilidad. No inventar colores ni tamaños fuera de esos tokens.
 - Para construir UI usar el skill **frontend-design**.
 - Para el PDF y la pantalla de login usar el skill **design-taste-frontend**.
-- Los artes originales están en `design/artwork/` (el logo con la mascota es `logo-mascot-round.jpeg`; `npm run mascot` genera `public/brand/mascot*.png`).
+- En el repo solo está el logo con la mascota, `design/artwork/logo-mascot-round.jpeg` (`npm run mascot` genera `public/brand/mascot*.png`). Los demás artes tienen datos reales y viven en `design/private/`, que no se sube a git.
 
 ## Reglas de código
 

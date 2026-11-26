@@ -27,12 +27,12 @@ export async function cleanup() {
   await client.auth.signOut()
 }
 
-export async function login(page: Page) {
+export async function login(page: Page, landing = '/') {
   await page.goto('/login')
   await page.locator('input[type=email]').fill(env('TEST_USER_EMAIL'))
   await page.locator('input[type=password]').fill(env('TEST_USER_PASSWORD'))
   await page.locator('button[type=submit]').click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL(landing)
 }
 
 type Seed = { name: string; category: string; sweetener?: string; variants: { quantity: number; unit: string; price_bs: number; stock: number }[] }
@@ -62,4 +62,34 @@ export async function fillNewProduct(page: Page, name: string, category = 'fruit
   const first = page.locator('fieldset').first()
   await first.getByLabel('Otra cantidad').fill('5')
   await first.getByLabel('Precio (Bs)').fill('10')
+}
+
+/** Example business data: the real row in `settings` is never read into tests nor written by them. */
+export const EXAMPLE_SETTINGS = {
+  id: true,
+  owner_name: 'Ana',
+  whatsapp: '59170000000',
+  facebook: 'Ejemplo',
+  delivery_points: ['Punto de entrega 1', 'Punto de entrega 2'],
+  catalog_message: null as string | null,
+}
+export type MockSettings = typeof EXAMPLE_SETTINGS & { owner_name: string | null }
+
+/**
+ * Serves `settings` from memory: GET returns `row`, PATCH updates it and never reaches Supabase.
+ * Returns the row so a test can check what the app tried to save.
+ */
+export async function mockSettings(page: Page, initial: MockSettings) {
+  const row = { ...initial }
+  await page.route('**/rest/v1/settings**', async (route) => {
+    const req = route.request()
+    if (req.method() === 'PATCH') {
+      Object.assign(row, req.postDataJSON())
+      return route.fulfill({ status: 204 })
+    }
+    if (req.method() !== 'GET') return route.abort()
+    const single = (req.headers()['accept'] ?? '').includes('vnd.pgrst.object')
+    return route.fulfill({ json: single ? row : [row] })
+  })
+  return row
 }
