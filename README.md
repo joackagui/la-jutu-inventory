@@ -12,12 +12,9 @@ This app gives her:
 - **A catalogue in two taps.** A branded, phone-sized PDF built from what is in stock right now, sent straight to WhatsApp.
 - **No jargon.** Everything in Bolivian Spanish, large type, plain-language errors that say what to do, designed for someone who is not comfortable with technology.
 
-<p>
-  <img src="docs/img/user-2-inventory.png" alt="Inventory with + and − buttons" width="200">
-  <img src="docs/img/user-3-new-product.png" alt="New product form" width="200">
-  <img src="docs/img/user-4-catalog.png" alt="Catalogue PDF preview" width="200">
-  <img src="docs/img/user-5-menu.png" alt="Menu with WhatsApp link and settings" width="200">
-</p>
+| Inventory | New product | Catalogue | Menu |
+| --- | --- | --- | --- |
+| ![Inventory with + and − buttons](docs/img/user-2-inventory.png) | ![New product form](docs/img/user-3-new-product.png) | ![Catalogue PDF preview](docs/img/user-4-catalog.png) | ![Menu with WhatsApp link and settings](docs/img/user-5-menu.png) |
 
 ## Features
 
