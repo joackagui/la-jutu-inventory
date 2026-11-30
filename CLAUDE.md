@@ -84,7 +84,7 @@ Los pedidos llegan en español; en el código se usa el nombre en inglés.
 
 - Usuario de prueba permanente en Supabase Auth (display_name "Prueba"); sus credenciales están en `.env.local` como `TEST_USER_EMAIL` y `TEST_USER_PASSWORD` (sin prefijo `VITE_`). Usarlo para entrar en las pruebas con Playwright; no borrarlo, nunca mostrar la contraseña ni escribirla en archivos que se suben a git.
 - Los productos creados para probar en la base real se borran por completo al terminar.
-- Pruebas permanentes en `tests/` (`npm run test:e2e`, Playwright con el Chrome instalado). Todo producto de prueba empieza con `E2E ` y se borra solo; correrlas antes de cada commit que toque flujos.
+- Pruebas permanentes en `tests/` (`npm run test:e2e`, Playwright con el Chrome instalado). Todo producto de prueba empieza con `E2E` y se borra solo; correrlas antes de cada commit que toque flujos.
 
 ## Git workflow
 
